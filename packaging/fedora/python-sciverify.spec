@@ -28,7 +28,7 @@ BuildRequires:  python3-z3
 %global _description %{expand:
 SciVerify detects tautological tests, synthesizes IEEE-754 and SMT
 counterexamples with Z3, runs scientific mutation operators, and checks
-metamorphic invariants in scientific Python software.}
+metamorphic properties in scientific Python software.}
 
 %description %_description
 
@@ -41,6 +41,7 @@ Requires:       python3-z3
 
 %prep
 %autosetup -n %{srcname}-%{version}
+sed -i '1{/^#!/d}' benchmark/*.py
 
 %build
 %pyproject_wheel

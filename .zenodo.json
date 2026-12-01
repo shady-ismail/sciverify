@@ -1,0 +1,38 @@
+{
+  "title": "SciVerify: Deterministic Contract, Z3 Counterexample, and Mutation Verification for Scientific Python",
+  "upload_type": "software",
+  "description": "MIT-licensed Python verification plugin breaking circular validation when coding assistants generate both numerical implementations and their pytest suites. Combines deterministic numerical contracts, Z3 SMT counterexample synthesis, metamorphic relations, and mutation killing.",
+  "creators": [
+    {
+      "name": "Ismail, Shady Fouad Saber",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-3920-2333"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "research software engineering",
+    "verification and validation",
+    "scientific python",
+    "mutation testing",
+    "Z3 SMT solver",
+    "metamorphic testing"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/shady-ismail/sciverify",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://codeberg.org/shady-ismail/sciverify",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://archive.softwareheritage.org/swh:1:snp:218fe41a930d761f3244d5eefe9daa55ed6b1dc6",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    }
+  ]
+}

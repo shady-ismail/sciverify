@@ -1,0 +1,177 @@
+# SPDX-FileCopyrightText: 2026 Shady Ismail
+#
+# SPDX-License-Identifier: MIT
+
+name: Distro Packaging & Verification Matrix
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nix-flake-check:
+    name: Nixpkgs Flake Build & Check (--no-update-lock-file)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix (pinned DeterminateSystems installer)
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Enable Magic Nix Cache (pinned)
+        uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
+
+      - name: Build default package and verify locked flake checks
+        run: |
+          set -euo pipefail
+          nix build --no-update-lock-file --print-build-logs .#sciverify
+          nix flake check --no-update-lock-file --print-build-logs
+          ./result/bin/sciverify --help > /dev/null && ./result/bin/sciverify prove-fp64 --min-power 53
+
+  debian-deb-build:
+    name: Debian 13 (Trixie) .deb Build, Lintian & Install Test
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build .deb package, run lintian, install, and smoke-test
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          SOURCE_DATE_EPOCH: "1764615600"
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y --no-install-recommends \
+            build-essential debhelper dh-python pybuild-plugin-pyproject \
+            python3-all python3-setuptools python3-wheel lintian python3-numpy python3-pytest python3-z3
+          WORKDIR="$(mktemp -d)"
+          cp -a . "$WORKDIR/src"
+          rm -rf "$WORKDIR/src/.git" "$WORKDIR/src/debian"
+          cp -a packaging/debian "$WORKDIR/src/debian"
+          chmod +x "$WORKDIR/src/debian/rules"
+          (cd "$WORKDIR/src" && dpkg-buildpackage -us -uc -b)
+          DEB_FILE="$(find "$WORKDIR" -maxdepth 1 -name 'python3-sciverify_*.deb' | head -n 1)"
+          test -n "$DEB_FILE"
+          echo "Built Debian package: $DEB_FILE"
+          lintian --display-info --fail-on error "$DEB_FILE"
+          apt-get install -y --no-install-recommends "$DEB_FILE"
+          python3 -c 'import sciverify, z3; print(sciverify.__version__)' && sciverify --help > /dev/null
+
+  fedora-rpm-build:
+    name: Fedora 42 .noarch.rpm Build, rpmlint & Install Test
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:42@sha256:99e203b80b1c3d8f7e161ec10a68fd02b081ef83a3963553e513c82846b97814
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build .noarch.rpm, run rpmlint, install, and smoke-test
+        env:
+          SOURCE_DATE_EPOCH: "1764615600"
+        run: |
+          set -euo pipefail
+          dnf install -y --setopt=install_weak_deps=False \
+            rpm-build rpmlint pyproject-rpm-macros python3-devel \
+            python3-setuptools python3-pip python3-wheel tar gzip python3-numpy python3-pytest python3-z3
+          mkdir -p /root/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          TAR_ROOT="$(mktemp -d)"
+          mkdir -p "$TAR_ROOT/sciverify-0.3.1"
+          cp -a . "$TAR_ROOT/sciverify-0.3.1/"
+          rm -rf "$TAR_ROOT/sciverify-0.3.1/.git"
+          tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+            -czf "/root/rpmbuild/SOURCES/sciverify-0.3.1.tar.gz" -C "$TAR_ROOT" "sciverify-0.3.1"
+          cp "packaging/fedora/python-sciverify.spec" /root/rpmbuild/SPECS/
+          rpmbuild -ba "/root/rpmbuild/SPECS/$(basename 'packaging/fedora/python-sciverify.spec')"
+          RPM_FILE="$(find /root/rpmbuild/RPMS -name '*.noarch.rpm' | head -n 1)"
+          test -n "$RPM_FILE"
+          echo "Built Fedora RPM: $RPM_FILE"
+          python3 -c '
+          import subprocess, sys
+          res = subprocess.run(["rpmlint", sys.argv[1]], text=True, capture_output=True)
+          print(res.stdout)
+          errs = [l for l in res.stdout.splitlines() if ": E:" in l]
+          if errs:
+              sys.exit(f"rpmlint reported errors: {errs}")
+          ' "$RPM_FILE"
+          dnf install -y "$RPM_FILE"
+          python3 -c 'import sciverify, z3; print(sciverify.__version__)' && sciverify --help > /dev/null
+
+  homebrew-guix-ossfuzz-lint:
+    name: Homebrew Ruby Syntax, Guix Scheme, OSS-Fuzz & Matrix Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate Homebrew Ruby syntax, Guix S-expressions, and OSS-Fuzz metadata
+        run: |
+          set -euo pipefail
+          ruby -c packaging/homebrew/sciverify.rb
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          # 1. Verify Homebrew formula has real 64-char sha256 (never :no_check)
+          rb = Path("packaging/homebrew/sciverify.rb").read_text(encoding="utf-8")
+          assert ":no_check" not in rb, "Homebrew formula must not use :no_check"
+          assert re.search(r'sha256\s+"[0-9a-f]{64}"', rb), "Missing pinned 64-hex sha256 in Homebrew formula"
+
+          # 2. Verify Guix Scheme balanced parentheses and required package fields
+          scm = Path("packaging/guix/guix.scm").read_text(encoding="utf-8")
+          depth = 0
+          in_str = False
+          esc = False
+          for line in scm.splitlines():
+              for ch in line:
+                  if esc:
+                      esc = False
+                      continue
+                  if ch == "\\" and in_str:
+                      esc = True
+                      continue
+                  if ch == '"':
+                      in_str = not in_str
+                      continue
+                  if not in_str:
+                      if ch == ";":
+                          break
+                      if ch == "(":
+                          depth += 1
+                      elif ch == ")":
+                          depth -= 1
+                          assert depth >= 0, "Unbalanced closing paren in guix.scm"
+          assert depth == 0 and not in_str, f"Unbalanced guix.scm (depth={depth})"
+          assert ("0" * 12) not in scm, "Placeholder all-zero base32 hash forbidden in guix.scm"
+          assert re.search(r'\(base32\s+"[0-9a-df-np-sv-z]{52}"\)', scm), "Missing valid 52-char nix-base32 hash in guix.scm"
+          for token in ("(name ", "(version ", "(build-system pyproject-build-system)", "(license "):
+              assert token in scm, f"Missing {token} in guix.scm"
+
+          # 3. Verify OSS-Fuzz readiness pack + Compatibility Matrix
+          pyaml = Path("packaging/oss-fuzz/project.yaml").read_text(encoding="utf-8")
+          for field in ("homepage:", "language: python", "main_repo:", "primary_contact:"):
+              assert field in pyaml, f"Missing {field} in packaging/oss-fuzz/project.yaml"
+          assert Path("packaging/oss-fuzz/Dockerfile").is_file()
+          assert Path("packaging/oss-fuzz/build.sh").is_file()
+          assert Path("packaging/oss-fuzz/README.md").is_file()
+          assert Path("COMPATIBILITY_MATRIX.md").is_file()
+          print("PASS: Homebrew, Guix, OSS-Fuzz readiness, and Compatibility Matrix verified.")
+          PY

@@ -1,0 +1,29 @@
+Source: python-sciverify
+Section: python
+Priority: optional
+Maintainer: Shady Ismail <62352623+shady-ismail@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-sequence-python3,
+ pybuild-plugin-pyproject,
+ python3-all,
+ python3-numpy,
+ python3-pytest,
+ python3-setuptools,
+ python3-wheel,
+ python3-z3,
+Standards-Version: 4.7.0
+Homepage: https://github.com/shady-ismail/sciverify
+Rules-Requires-Root: no
+
+Package: python3-sciverify
+Architecture: all
+Depends:
+ ${misc:Depends},
+ ${python3:Depends},
+ python3-numpy,
+ python3-z3,
+Description: Adversarial verification engine for scientific Python software
+ SciVerify combines AST tautology detection, scientific mutation operators,
+ high-precision decimal shadow auditing, Z3 SMT witness synthesis, and
+ metamorphic invariant checking to break circular validation in research code.

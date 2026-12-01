@@ -97,3 +97,12 @@ python3 -m benchmark.real_world_historical_eval
 ## Citation
 
 If you use `SciVerify` in research or CI workflows, please cite it using [`CITATION.cff`](CITATION.cff) or Zenodo Concept DOI `10.5281/zenodo.24563654`.
+
+## Distro Packaging & Continuous Fuzzing
+
+Deterministic packaging definitions and verification matrices are maintained in-tree and validated continuously in GitHub Actions (`packaging-matrix.yml` and `cflite_batch.yml`):
+
+- **Nix Flake / Nixpkgs (RFC 166):** `flake.nix`, `flake.lock`, and `packaging/nixpkgs/package.nix` (`nix build` + `nix flake check --no-update-lock-file`)
+- **Debian 13 (Trixie) & Fedora 42 (RPM):** `packaging/debian/` and `packaging/fedora/python-sciverify.spec` (built, linted, installed, and smoke-tested inside digest-pinned Linux containers)
+- **Homebrew & Experimental GNU Guix:** `packaging/homebrew/sciverify.rb` and `packaging/guix/guix.scm`
+- **Continuous Fuzzing & OSS-Fuzz Readiness:** `.clusterfuzzlite/` (Atheris with hash-pinned dependencies + seed corpus) and `packaging/oss-fuzz/` (see `COMPATIBILITY_MATRIX.md`)

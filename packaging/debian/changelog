@@ -1,0 +1,5 @@
+python-sciverify (0.3.1) unstable; urgency=medium
+
+  * Deterministic Debian 13 (Trixie) packaging for SciVerify v0.3.1.
+
+ -- Shady Ismail <62352623+shady-ismail@users.noreply.github.com>  Tue, 01 Dec 2026 19:00:00 +0000

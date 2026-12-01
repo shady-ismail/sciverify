@@ -9,7 +9,8 @@ compile_python_fuzzer "$SRC/sciverify/.clusterfuzzlite/fuzz_sciverify.py" \
   --hidden-import=sciverify.scientific_mutator \
   --hidden-import=sciverify.decimal_shadow \
   --hidden-import=numpy \
-  --hidden-import=z3
+  --collect-all=z3 \
+  --collect-binaries=z3
 
 if [ -d "$SRC/sciverify/.clusterfuzzlite/corpus" ]; then
   zip -j "$OUT/fuzz_sciverify_seed_corpus.zip" "$SRC/sciverify/.clusterfuzzlite/corpus"/*

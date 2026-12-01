@@ -90,16 +90,17 @@ jobs:
           dnf install -y --setopt=install_weak_deps=False \
             rpm-build rpmlint pyproject-rpm-macros python3-devel \
             python3-setuptools python3-pip python3-wheel tar gzip python3-numpy python3-pytest python3-z3
-          mkdir -p /root/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          RPMTOP="$(mktemp -d)"
+          mkdir -p "$RPMTOP"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
           TAR_ROOT="$(mktemp -d)"
           mkdir -p "$TAR_ROOT/sciverify-0.3.1"
           cp -a . "$TAR_ROOT/sciverify-0.3.1/"
           rm -rf "$TAR_ROOT/sciverify-0.3.1/.git"
           tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
-            -czf "/root/rpmbuild/SOURCES/sciverify-0.3.1.tar.gz" -C "$TAR_ROOT" "sciverify-0.3.1"
-          cp "packaging/fedora/python-sciverify.spec" /root/rpmbuild/SPECS/
-          rpmbuild -ba "/root/rpmbuild/SPECS/$(basename 'packaging/fedora/python-sciverify.spec')"
-          RPM_FILE="$(find /root/rpmbuild/RPMS -name '*.noarch.rpm' | head -n 1)"
+            -czf "$RPMTOP/SOURCES/sciverify-0.3.1.tar.gz" -C "$TAR_ROOT" "sciverify-0.3.1"
+          cp "packaging/fedora/python-sciverify.spec" "$RPMTOP/SPECS/"
+          rpmbuild --define "_topdir $RPMTOP" -ba "$RPMTOP/SPECS/$(basename 'packaging/fedora/python-sciverify.spec')"
+          RPM_FILE="$(find "$RPMTOP/RPMS" -name '*.noarch.rpm' | head -n 1)"
           test -n "$RPM_FILE"
           echo "Built Fedora RPM: $RPM_FILE"
           python3 -c '

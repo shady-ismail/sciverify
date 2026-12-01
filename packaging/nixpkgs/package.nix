@@ -36,6 +36,9 @@ buildPythonPackage rec {
 
   nativeCheckInputs = [ pytestCheckHook ];
 
+  # examples/quickstart_audit.py is not part of the built wheel; covered in repo CI.
+  disabledTests = [ "test_quickstart_example_script_runs_cleanly" ];
+
   pythonImportsCheck = [
     "sciverify"
     "sciverify.ast_tautology"

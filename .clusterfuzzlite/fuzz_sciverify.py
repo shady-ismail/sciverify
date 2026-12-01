@@ -2,15 +2,33 @@
 #
 # SPDX-License-Identifier: MIT
 
+import builtins
+import os
 import sys
 import atheris
+
+if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+    builtins.Z3_LIB_DIRS = [
+        os.path.join(sys._MEIPASS, "z3", "lib"),
+        sys._MEIPASS,
+    ]
 
 with atheris.instrument_imports():
     from sciverify.ast_tautology import analyze_test_tautology
     from sciverify.scientific_mutator import generate_scientific_mutants
     from sciverify.decimal_shadow import compile_decimal_shadow
 
-_EXPECTED_PARSE_ERRORS = (SyntaxError, ValueError, TypeError, RecursionError, MemoryError, OverflowError, KeyError, IndexError, ZeroDivisionError)
+_EXPECTED_PARSE_ERRORS = (
+    SyntaxError,
+    ValueError,
+    TypeError,
+    RecursionError,
+    MemoryError,
+    OverflowError,
+    KeyError,
+    IndexError,
+    ZeroDivisionError,
+)
 
 
 def TestOneInput(data: bytes) -> None:

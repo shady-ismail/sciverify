@@ -4,7 +4,7 @@
 
 %global srcname sciverify
 # Fedora's python3-z3 ships the z3 module without PyPI z3-solver dist-info.
-%global __requires_exclude ^python3\.[0-9]+dist\(z3-solver\)$
+%global __requires_exclude ^python3\.[0-9]+dist\(z3-solver\)
 
 Name:           python-%{srcname}
 Version:        0.3.1

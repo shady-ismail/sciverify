@@ -5,6 +5,13 @@ All notable changes to `SciVerify` are documented in this file following [Keep a
 ## [Unreleased]
 
 ### Added
+- Deterministic distro packaging recipes (`flake.nix`, `flake.lock`, `packaging/nixpkgs/package.nix`, `packaging/debian/`, `packaging/fedora/python-sciverify.spec`, `packaging/homebrew/sciverify.rb`, experimental `packaging/guix/guix.scm`) and `COMPATIBILITY_MATRIX.md`.
+- CI packaging verification workflow (`.github/workflows/packaging-matrix.yml`) verifying real Nix builds, Debian `.deb` (`lintian`), Fedora `.noarch.rpm` (`rpmlint`), Homebrew Ruby syntax, and Guix S-expressions.
+- Hardened ClusterFuzzLite Atheris harness (hash-pinned `numpy==2.2.6` and `z3-solver==4.14.1.0`, tighter exception whitelist, seed corpus) and gated `packaging/oss-fuzz/` readiness pack.
+
+## [Unreleased]
+
+### Added
 - Draft Journal of Open Source Software (JOSS) manuscript (`paper/paper.md`, `paper/paper.bib`, `paper/architecture.png`) and automated digest-pinned `openjournals/inara` PDF compilation workflow (`.github/workflows/joss-paper.yml`).
 - Comprehensive automated unit and integration test suite (`tests/test_comprehensive_suite.py`) covering all 10 package modules, all 6 defect families, all 7 AST tautology codes, all 11 scientific mutation operators, and all CLI subcommands.
 - Documentation set under `docs/` (`docs/index.md`, `docs/api.md`, `docs/examples.md`), runnable standalone examples (`examples/quickstart_audit.py`), `CODE_OF_CONDUCT.md`, and `CHANGELOG.md`.

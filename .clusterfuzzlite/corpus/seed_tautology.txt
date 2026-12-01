@@ -1,0 +1,5 @@
+def f(x):
+    return x + 1.0
+
+def test_f():
+    assert f(1.0) == f(1.0)

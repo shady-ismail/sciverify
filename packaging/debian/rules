@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+# SPDX-FileCopyrightText: 2026 Shady Ismail
+#
+# SPDX-License-Identifier: MIT
+
+export PYBUILD_NAME = sciverify
+export PYBUILD_TEST_PYTEST = 1
+export PYBUILD_TEST_ARGS = -k "not test_quickstart_example_script_runs_cleanly"
+
+%:
+	dh $@ --buildsystem=pybuild

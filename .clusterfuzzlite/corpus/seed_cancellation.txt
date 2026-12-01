@@ -1,0 +1,5 @@
+def f(a, b):
+    return (a + b) - a
+
+def test_f():
+    assert abs(f(1e16, 1.0) - 1.0) < 1e-6

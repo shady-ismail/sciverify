@@ -1,0 +1,10 @@
+version = 1
+SPDX-PackageName = "sciverify"
+SPDX-PackageSupplier = "Shady Ismail <62352623+shady-ismail@users.noreply.github.com>"
+SPDX-PackageDownloadLocation = "https://github.com/shady-ismail/sciverify"
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Shady Ismail"
+SPDX-License-Identifier = "MIT"

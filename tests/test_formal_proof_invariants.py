@@ -18,7 +18,7 @@ from sciverify.z3_synthesizer import prove_ieee754_float64_absorption_bitblast
 
 
 def _eval_z3_fp_witness(witness_expr: str) -> float:
-    m = re.fullmatch(r"([0-9]+\.[0-9]+)\*\(2\*\*([0-9]+)\)", witness_expr.strip())
+    m = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\*\(2\*\*([0-9]+)\)", witness_expr.strip())
     if not m:
         raise ValueError(f"Unexpected Z3 FP witness format: {witness_expr}")
     return float(m.group(1)) * (2.0 ** int(m.group(2)))

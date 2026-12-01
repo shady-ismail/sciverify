@@ -3,8 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 %global srcname sciverify
-# Fedora's python3-z3 ships the z3 module without PyPI z3-solver dist-info.
-%global __requires_exclude ^python3\.[0-9]+dist\(z3-solver\)
+# Fedora's python3-z3 ships the z3 module without PyPI z3-solver dist-info; removed in %prep and satisfied via Requires: python3-z3.
 
 Name:           python-%{srcname}
 Version:        0.3.1
@@ -42,6 +41,7 @@ Requires:       python3-z3
 %prep
 %autosetup -n %{srcname}-%{version}
 sed -i '1{/^#!/d}' benchmark/*.py
+sed -i '/"z3-solver/d' pyproject.toml
 
 %build
 %pyproject_wheel

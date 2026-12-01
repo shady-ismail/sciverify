@@ -30,7 +30,7 @@ jobs:
       - name: Install fully pinned build toolchain and diffoscope
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq diffoscope
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -qq diffoscope
           python -m pip install --no-cache-dir --no-deps --only-binary=:all:             build==1.2.2.post1 pyproject-hooks==1.2.0 packaging==24.2             setuptools==75.8.0 wheel==0.45.1             z3-solver==4.14.1.0 numpy==2.2.6
 
       - name: Run offline formal soundness invariants

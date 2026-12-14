@@ -10,8 +10,8 @@ import hashlib
 import importlib.metadata as importlib_metadata
 import json
 import os
+import re
 import sys
-import tempfile
 from pathlib import Path
 
 DECLARED_DEPS = [["numpy", ">=1.26.0"], ["z3-solver", ">=4.13.0"]]
@@ -28,22 +28,15 @@ def _validate_cli_path(raw_path: str | Path, *, label: str = "path") -> Path:
     resolved = candidate.resolve(strict=False)
     cwd_base = Path.cwd().resolve()
     repo_base = REPO_ROOT.resolve()
-    tmp_base = Path(tempfile.gettempdir()).resolve()
-    sys_tmp_base = Path("/tmp").resolve()
-    if not (
-        resolved.is_relative_to(cwd_base)
-        or resolved.is_relative_to(repo_base)
-        or resolved.is_relative_to(tmp_base)
-        or resolved.is_relative_to(sys_tmp_base)
-    ):
+    if not (resolved.is_relative_to(cwd_base) or resolved.is_relative_to(repo_base)):
         raise ValueError(
-            f"Invalid {label}: {resolved} must be within the working directory, repository, or temp directory."
+            f"Invalid {label}: {resolved} must be within the working directory or repository."
         )
     return resolved
 
 
 def _validate_version(raw_version: str) -> str:
-    if not raw_version or "\x00" in raw_version or "/" in raw_version or "\\" in raw_version or ".." in raw_version:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", raw_version) or ".." in raw_version:
         raise ValueError(f"Invalid version string: {raw_version!r}")
     return raw_version
 

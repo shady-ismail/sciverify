@@ -9,4 +9,4 @@ COPY .clusterfuzzlite/ $SRC/sciverify/.clusterfuzzlite/
 WORKDIR $SRC/sciverify
 RUN pip3 install --only-binary :all: --require-hashes --no-deps -r .clusterfuzzlite/requirements-fuzz.txt
 COPY .clusterfuzzlite/build.sh $SRC/
-USER nobody
+# ClusterFuzzLite compile writes /usr/lib/libFuzzingEngine.a and requires root in this ephemeral builder image; fuzzers execute in base-runner.
